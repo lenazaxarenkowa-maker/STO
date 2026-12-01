@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тренажёр: правильная постановка ударения</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #0e2a47;
+    --navy-light: #163a5e;
+    --red: #ff3b3b;
+    --red-dark: #d92c2c;
+    --white: #ffffff;
+    --text-soft: #c3d4ea;
+  }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #e8edf3;
+    color: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .card {
+    max-width: 640px;
+    width: 100%;
+    background: var(--navy);
+    color: var(--white);
+    border-radius: 18px;
+    padding: 36px 32px;
+    box-shadow: 0 20px 50px rgba(14, 42, 71, 0.25);
+    border: 1px solid #1f4a76;
+  }
+
+  .card h1 {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    color: var(--white);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--text-soft);
+    margin-bottom: 24px;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .progress-text {
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 22px;
+    text-align: right;
+  }
+
+  .word {
+    font-size: 30px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    margin-bottom: 22px;
+    padding: 14px 10px;
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .option {
+    background: var(--navy-light);
+    border: 2px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 18px;
+    color: var(--white);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: left;
+    font-family: inherit;
+  }
+  .option:hover:not(:disabled) {
+    background: #1f4a76;
+    border-color: var(--red);
+  }
+  .option:disabled { cursor: default; }
+  .option.correct {
+    background: #1f4d3a;
+    border-color: #4ade80;
+    color: #d1fae5;
+  }
+  .option.wrong {
+    background: #4d2330;
+    border-color: var(--red);
+    color: #ffc2cf;
+  }
+
+  .feedback {
+    min-height: 24px;
+    font-size: 15px;
+    text-align: center;
+    margin-bottom: 14px;
+    font-weight: 500;
+  }
+  .feedback.ok { color: #4ade80; }
+  .feedback.no { color: #ff8a8a; }
+
+  .speak-btn {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .speak-btn:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: var(--red);
+  }
+  .speak-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--red);
+    color: var(--white);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--red-dark); }
+  .btn:disabled {
+    background: rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.4);
+    cursor: default;
+  }
+
+  .result h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
+    color: var(--white);
+  }
+  .result p {
+    font-size: 16px;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+  }
+  .score {
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--red);
+    margin: 16px 0;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Правильная постановка ударения</h1>
+  <p class="subtitle">Выберите вариант, затем прослушайте правильное звучание</p>
+
+  <div id="quiz">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Вопрос 1 из 12</div>
+
+    <div class="word" id="word">—</div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <button class="speak-btn hidden" id="speakBtn">🔊 Прослушать правильное звучание</button>
+    <button class="btn" id="nextBtn" disabled>Далее</button>
+  </div>
+
+  <div id="result" class="result hidden">
+    <h2>Тренажёр завершён!</h2>
+    <div class="score" id="scoreText">0 / 12</div>
+    <p id="scoreComment"></p>
+    <br>
+    <button class="btn" onclick="restart()">Пройти заново</button>
+  </div>
+</div>
+
+<script>
+  // ВНИМАНИЕ: Поле audio должно точно совпадать с именем файла в папке audio.
+  const data = [
+    { word: 'документ', correct: 'докуме́нт', wrong: 'доку́мент', audio: 'audio/dokument.mp3' },
+    { word: 'договор', correct: 'догово́р', wrong: 'до́говор', audio: 'audio/dogovor.mp3' },
+    { word: 'обеспечение', correct: 'обеспе́чение', wrong: 'обеспече́ние', audio: 'audio/obespechenie.mp3' },
+    { word: 'ходатайство', correct: 'хода́тайство', wrong: 'ходата́йство', audio: 'audio/hodataystvo.mp3' },
+    { word: 'средства', correct: 'сре́дства', wrong: 'средства́', audio: 'audio/sredstva.mp3' },
+    { word: 'каталог', correct: 'катало́г', wrong: 'ката́лог', audio: 'audio/katalog.mp3' },
+    { word: 'квартал', correct: 'кварта́л', wrong: 'ква́ртал', audio: 'audio/kvartal.mp3' },
+    { word: 'эксперт', correct: 'экспе́рт', wrong: 'э́ксперт', audio: 'audio/ekspert.mp3' },
+    { word: 'звонит', correct: 'звони́т', wrong: 'зво́нит', audio: 'audio/zvonit.mp3' },
+    { word: 'начал', correct: 'на́чал', wrong: 'нача́л', audio: 'audio/nachal.mp3' },
+    { word: 'принял', correct: 'при́нял', wrong: 'приня́л', audio: 'audio/prinyal.mp3' },
+    { word: 'логин', correct: 'логи́н', wrong: 'ло́гин', audio: 'audio/login.mp3' }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let answered = false;
+
+  const wordEl = document.getElementById('word');
+  const optionsEl = document.getElementById('options');
+  const feedbackEl = document.getElementById('feedback');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const speakBtn = document.getElementById('speakBtn');
+
+  // УДАЛЕНА логика SpeechSynthesis (TTS).
+  // Теперь используется только Audio() с путём из item.audio.
+
+  function speak(item) {
+    if (item.audio) {
+      const audio = new Audio(item.audio);
+      
+      // Если файл не найден или формат не поддерживается,
+      // выводим ошибку в консоль, чтобы было проще отладить.
+      audio.play().catch(err => {
+        console.error('Не удалось воспроизвести файл:', item.audio, err);
+        // Опционально: показать пользователю сообщение
+        feedbackEl.textContent = 'Аудиофайл не найден или не может быть воспроизведён.';
+        feedbackEl.className = 'feedback no';
+      });
+    } else {
+      console.warn('Для слова не задан путь к аудио:', item.word);
+    }
+  }
+
+  speakBtn.addEventListener('click', () => speak(data[current]));
+
+  function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+  function loadQuestion() {
+    answered = false;
+    feedbackEl.textContent = '';
+    feedbackEl.className = 'feedback';
+    nextBtn.disabled = true;
+    nextBtn.textContent = (current === data.length - 1) ? 'Показать результат' : 'Далее';
+    speakBtn.classList.add('hidden');
+    speakBtn.disabled = false;
+
+    const item = data[current];
+    wordEl.textContent = item.word;
+
+    const opts = shuffle([item.correct, item.wrong]);
+    optionsEl.innerHTML = '';
+    opts.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => checkAnswer(btn, opt, item));
+      optionsEl.appendChild(btn);
+    });
+
+    progressText.textContent = `Вопрос ${current + 1} из ${data.length}`;
+    progressFill.style.width = `${(current / data.length) * 100}%`;
+  }
+
+  function checkAnswer(btn, chosen, item) {
+    if (answered) return;
+    answered = true;
+    const allOptions = optionsEl.querySelectorAll('.option');
+    allOptions.forEach(b => b.disabled = true);
+
+    if (chosen === item.correct) {
+      btn.classList.add('correct');
+      feedbackEl.textContent = 'Верно!';
+      feedbackEl.className = 'feedback ok';
+      score++;
+    } else {
+      btn.classList.add('wrong');
+      allOptions.forEach(b => {
+        if (b.textContent === item.correct) b.classList.add('correct');
+      });
+      feedbackEl.textContent = `Правильно: ${item.correct}`;
+      feedbackEl.className = 'feedback no';
+    }
+
+    speakBtn.classList.remove('hidden');
+    nextBtn.disabled = false;
+    progressFill.style.width = `${((current + 1) / data.length) * 100}%`;
+  }
+
+  nextBtn.addEventListener('click', () => {
+    current++;
+    if (current < data.length) loadQuestion();
+    else showResult();
+  });
+
+  function showResult() {
+    document.getElementById('quiz').classList.add('hidden');
+    document.getElementById('result').classList.remove('hidden');
+    document.getElementById('scoreText').textContent = `${score} / ${data.length}`;
+    let comment = '';
+    if (score === data.length) comment = 'Отлично! Все ударения верны.';
+    else if (score >= data.length * 0.75) comment = 'Хороший результат. Осталось отшлифовать детали.';
+    else if (score >= data.length * 0.5) comment = 'Неплохо, но стоит повторить правила.';
+    else comment = 'Стоит ещё раз повторить материал и пройти тренажёр заново.';
+    document.getElementById('scoreComment').textContent = comment;
+  }
+
+  function restart() {
+    current = 0;
+    score = 0;
+    document.getElementById('result').classList.add('hidden');
+    document.getElementById('quiz').classList.remove('hidden');
+    loadQuestion();
+  }
+
+  loadQuestion();
+</script>
+
+</body>
+</html>
